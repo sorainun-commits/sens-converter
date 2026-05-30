@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FPS感度変換ツール | SensConverter</title>
+  <meta name="description" content="Valorant・Apex・CS2・OW2・Fortniteの感度を瞬時に変換。プロゲーマーとの感度比較も。" />
+  <meta property="og:title" content="FPS感度変換ツール | SensConverter" />
+  <meta property="og:description" content="Valorant・Apex・CS2・OW2・Fortniteの感度を瞬時に変換。プロゲーマーとの感度比較も。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://sensconverter.vercel.app" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="FPS Sensitivity Converter | SensConverter" />
+  <meta name="twitter:description" content="Convert your FPS sensitivity between Valorant, Apex, CS2, OW2 and Fortnite instantly." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="logo">🎯 SensConverter</div>
+      <p class="tagline" data-ja="FPS感度変換ツール — プロと同じ感覚で撃て" data-en="FPS Sensitivity Converter — Aim like a pro">FPS感度変換ツール — プロと同じ感覚で撃て</p>
+      <button id="langBtn" class="btn-lang">EN</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 感度変換 -->
+    <section class="converter-card">
+      <h2 data-ja="感度を変換する" data-en="Convert Sensitivity">感度を変換する</h2>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="fromGame" data-ja="変換元ゲーム" data-en="From Game">変換元ゲーム</label>
+          <select id="fromGame">
+            <option value="valorant">Valorant</option>
+            <option value="apex">Apex Legends</option>
+            <option value="cs2">CS2</option>
+            <option value="overwatch2">Overwatch 2</option>
+            <option value="fortnite">Fortnite</option>
+            <option value="r6s">Rainbow Six Siege</option>
+            <option value="warzone">CoD: Warzone</option>
+          </select>
+        </div>
+        <div class="arrow-icon">→</div>
+        <div class="form-group">
+          <label for="toGame" data-ja="変換先ゲーム" data-en="To Game">変換先ゲーム</label>
+          <select id="toGame">
+            <option value="apex">Apex Legends</option>
+            <option value="valorant">Valorant</option>
+            <option value="cs2">CS2</option>
+            <option value="overwatch2">Overwatch 2</option>
+            <option value="fortnite">Fortnite</option>
+            <option value="r6s">Rainbow Six Siege</option>
+            <option value="warzone">CoD: Warzone</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="sensitivity" data-ja="現在の感度" data-en="Sensitivity">現在の感度</label>
+          <input type="number" id="sensitivity" placeholder="例: 0.4" step="0.01" min="0.01" />
+        </div>
+        <div class="form-group">
+          <label for="dpi" data-ja="マウスDPI" data-en="Mouse DPI">マウスDPI</label>
+          <input type="number" id="dpi" placeholder="例: 800" step="100" min="100" />
+        </div>
+      </div>
+      <button id="convertBtn" class="btn-convert" data-ja="変換する" data-en="Convert">変換する</button>
+    </section>
+
+    <!-- 変換結果 -->
+    <section class="result-card" id="resultSection" style="display:none;">
+      <h2 data-ja="変換結果" data-en="Result">変換結果</h2>
+      <div class="result-main">
+        <div class="result-item">
+          <span class="result-label" data-ja="変換後の感度" data-en="Converted Sensitivity">変換後の感度</span>
+          <span class="result-value" id="resultSens">—</span>
+        </div>
+        <div class="result-item">
+          <span class="result-label">cm/360</span>
+          <span class="result-value" id="resultCm">—</span>
+        </div>
+      </div>
+      <div class="cm360-bar-wrap">
+        <div class="cm360-bar-label">
+          <span data-ja="高感度 (速い)" data-en="High sens (fast)">高感度 (速い)</span>
+          <span data-ja="低感度 (遅い)" data-en="Low sens (slow)">低感度 (遅い)</span>
+        </div>
+        <div class="cm360-bar">
+          <div class="cm360-indicator" id="cm360Indicator"></div>
+        </div>
+      </div>
+      <div class="pro-section">
+        <h3 data-ja="🏆 近い感度のプロゲーマー" data-en="🏆 Pros with similar sensitivity">🏆 近い感度のプロゲーマー</h3>
+        <p class="pro-subtitle" data-ja="あなたのcm/360に近いプロ選手（±10cm以内）" data-en="Pros within ±10cm of your cm/360">あなたのcm/360に近いプロ選手（±10cm以内）</p>
+        <p class="pro-datasource">📅 <span data-ja="データ更新: 2025年6月 ／ 出典:" data-en="Last updated: June 2025 / Source:">データ更新: 2025年6月 ／ 出典:</span> <a href="https://prosettings.net" target="_blank" rel="noopener">prosettings.net</a></p>
+        <div id="proList" class="pro-list"></div>
+      </div>
+      <div class="result-actions">
+        <button id="saveBtn" class="btn-sub" data-ja="💾 感度をメモ帳に保存" data-en="💾 Save to Notebook">💾 感度をメモ帳に保存</button>
+        <button id="shareBtn" class="btn-sub" data-ja="🔗 共有リンクをコピー" data-en="🔗 Copy Share Link">🔗 共有リンクをコピー</button>
+      </div>
+      <div id="shareMsg" class="share-msg" style="display:none;" data-ja="✅ リンクをコピーしました！" data-en="✅ Link copied!">✅ リンクをコピーしました！</div>
+    </section>
+
+    <!-- cm/360逆引き -->
+    <section class="converter-card">
+      <h2 data-ja="cm/360 逆引き" data-en="cm/360 Reverse Lookup">cm/360 逆引き</h2>
+      <p class="section-desc" data-ja="目標のcm/360からゲーム感度を逆算します。" data-en="Calculate game sensitivity from a target cm/360.">目標のcm/360からゲーム感度を逆算します。</p>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="reverseCm" data-ja="目標 cm/360" data-en="Target cm/360">目標 cm/360</label>
+          <input type="number" id="reverseCm" placeholder="例: 30" step="0.1" min="1" />
+        </div>
+        <div class="form-group">
+          <label for="reverseDpi" data-ja="マウスDPI" data-en="Mouse DPI">マウスDPI</label>
+          <input type="number" id="reverseDpi" placeholder="例: 800" step="100" min="100" />
+        </div>
+      </div>
+      <button id="reverseBtn" class="btn-convert" data-ja="逆引きする" data-en="Calculate">逆引きする</button>
+      <div id="reverseResult" class="reverse-result" style="display:none;">
+        <h3 data-ja="各ゲームの推奨感度" data-en="Recommended sensitivity per game">各ゲームの推奨感度</h3>
+        <div id="reverseList" class="reverse-list"></div>
+      </div>
+    </section>
+
+    <!-- 感度メモ帳 -->
+    <section class="converter-card">
+      <h2 data-ja="📒 感度メモ帳" data-en="📒 Sensitivity Notebook">📒 感度メモ帳</h2>
+      <p class="section-desc" data-ja="保存した感度設定の一覧です。ブラウザに自動保存されます。" data-en="Your saved sensitivity settings. Stored locally in your browser.">保存した感度設定の一覧です。ブラウザに自動保存されます。</p>
+      <div id="memoList" class="memo-list"></div>
+    </section>
+
+    <!-- 対応ゲーム -->
+    <section class="games-section">
+      <h2 data-ja="対応ゲーム" data-en="Supported Games">対応ゲーム</h2>
+      <div class="games-grid">
+        <div class="game-badge valorant">Valorant</div>
+        <div class="game-badge apex">Apex Legends</div>
+        <div class="game-badge cs2">CS2</div>
+        <div class="game-badge ow2">Overwatch 2</div>
+        <div class="game-badge fortnite">Fortnite</div>
+        <div class="game-badge r6s">R6 Siege</div>
+        <div class="game-badge warzone">Warzone</div>
+      </div>
+    </section>
+
+    <div class="ad-space">
+      <span data-ja="広告スペース" data-en="Advertisement">広告スペース</span>
+    </div>
+  </main>
+
+  <footer>
+    <p>© 2026 SensConverter — <span data-ja="プロデータは" data-en="Pro data referenced from">プロデータは</span> <a href="https://prosettings.net" target="_blank" rel="noopener">prosettings.net</a> <span data-ja="を参考に作成" data-en=""></span></p>
+    <p style="margin-top:8px;"><a href="privacy.html" data-ja="プライバシーポリシー" data-en="Privacy Policy">プライバシーポリシー</a> ／ <a href="contact.html" data-ja="お問い合わせ" data-en="Contact">お問い合わせ</a></p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
